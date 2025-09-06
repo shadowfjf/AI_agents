@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الذكاء الاصطناعي العربي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 600px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.user {
+            text-align: left;
+        }
+
+        .message.ai {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 20px;
+            max-width: 70%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-right: auto;
+        }
+
+        .ai .message-bubble {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 2px solid #2196f3;
+            margin-left: auto;
+        }
+
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-box {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-box:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .send-btn {
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        .history-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .history-title {
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .history-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-right: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+
+        .history-item small {
+            color: #666;
+            display: block;
+            margin-top: 5px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .message-bubble {
+                max-width: 85%;
+            }
+            
+            .input-container {
+                padding: 15px;
+            }
+            
+            .input-box, .send-btn {
+                padding: 12px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 الذكاء الاصطناعي العربي</h1>
+            <p>تحدث مع الذكاء الاصطناعي المتطور باللغة العربية</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai">
+                    <div class="message-bubble">
+                        مرحباً! أنا هنا لمساعدتك. اسأل أي سؤال تريد 😊
+                    </div>
+                </div>
+            </div>
+            <div class="loading" id="loading">
+                جاري التفكير... <span class="spinner"></span>
+            </div>
+            <div class="input-container">
+                <input type="text" id="messageInput" class="input-box" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+                <button id="sendBtn" class="send-btn">إرسال</button>
+            </div>
+        </div>
+
+        <div class="history-panel">
+            <div class="history-header">
+                <span class="history-title">📝 الرسائل السابقة</span>
+                <button id="clearHistoryBtn" class="clear-btn">مسح الجميع</button>
+            </div>
+            <div id="historyContainer">
+                <p style="color: #666; text-align: center;">لا توجد رسائل محفوظة</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AIChatBot {
+            constructor() {
+                this.apiUrl = 'http://api.x7m.site/apis/v2/GPT-5%20mini.php?text=';
+                this.messages = this.loadMessages();
+                this.init();
+            }
+
+            init() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.loading = document.getElementById('loading');
+                this.historyContainer = document.getElementById('historyContainer');
+                this.clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+                this.bindEvents();
+                this.displayHistory();
+            }
+
+            bindEvents() {
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                this.messageInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendMessage();
+                });
+                this.clearHistoryBtn.addEventListener('click', () => this.clearHistory());
+            }
+
+            async sendMessage() {
+                const message = this.messageInput.value.trim();
+                if (!message) return;
+
+                this.displayMessage(message, 'user');
+                this.messageInput.value = '';
+                this.messageInput.disabled = true;
+                this.sendBtn.disabled = true;
+                this.loading.classList.add('show');
+
+                try {
+                    const response = await this.callAPI(message);
+                    this.displayMessage(response, 'ai');
+                    
+                    // حفظ المحادثة في قاعدة البيانات
+                    this.saveMessage(message, response);
+                    this.displayHistory();
+                } catch (error) {
+                    console.error('خطأ في الاتصال:', error);
+                    this.displayMessage('عذراً، حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.', 'ai');
+                } finally {
+                    this.messageInput.disabled = false;
+                    this.sendBtn.disabled = false;
+                    this.loading.classList.remove('show');
+                }
+            }
+
+            async callAPI(text) {
+                const encodedText = encodeURIComponent(text);
+                const url = `${this.apiUrl}${encodedText}`;
+                
+                // استخدام CORS proxy لتجنب مشاكل CORS
+                const proxyUrl = `https://cors-anywhere.herokuapp.com/${url}`;
+                
+                try {
+                    const response = await fetch(proxyUrl);
+                    if (!response.ok) throw new Error('فشل في الاتصال بالخدمة');
+                    
+                    const data = await response.json();
+                    return data.response || data.message || 'عذراً، لم أتمكن من فهم الرد';
+                } catch (error) {
+                    // إذا فشل CORS proxy، جرب مباشرة
+                    try {
+                        const directResponse = await fetch(url);
+                        const data = await directResponse.json();
+                        return data.response || data.message || 'عذراً، لم أتمكن من فهم الرد';
+                    } catch (directError) {
+                        throw new Error('فشل في الاتصال بخدمة الذكاء الاصطناعي');
+                    }
+                }
+            }
+
+            displayMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                
+                const bubbleDiv = document.createElement('div');
+                bubbleDiv.className = 'message-bubble';
+                bubbleDiv.textContent = text;
+                
+                messageDiv.appendChild(bubbleDiv);
+                this.chatMessages.appendChild(messageDiv);
+                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            }
+
+            saveMessage(userMessage, aiResponse) {
+                const timestamp = new Date().toISOString();
+                const conversation = {
+                    id: Date.now(),
+                    timestamp: timestamp,
+                    userMessage: userMessage,
+                    aiResponse: aiResponse
+                };
+
+                this.messages.unshift(conversation);
+                
+                // احتفظ بآخر 50 محادثة فقط
+                if (this.messages.length > 50) {
+                    this.messages = this.messages.slice(0, 50);
+                }
+
+                this.saveToStorage();
+            }
+
+            displayHistory() {
+                if (this.messages.length === 0) {
+                    this.historyContainer.innerHTML = '<p style="color: #666; text-align: center;">لا توجد رسائل محفوظة</p>';
+                    return;
+                }
+
+                const historyHTML = this.messages.slice(0, 10).map(msg => {
+                    const date = new Date(msg.timestamp);
+                    const formattedDate = date.toLocaleDateString('ar-SA') + ' ' + date.toLocaleTimeString('ar-SA', {hour: '2-digit', minute: '2-digit'});
+                    
+                    return `
+                        <div class="history-item" onclick="chatBot.loadConversation('${msg.userMessage.replace(/'/g, "\\'")}')">
+                            <strong>أنت:</strong> ${msg.userMessage.substring(0, 50)}${msg.userMessage.length > 50 ? '...' : ''}
+                            <small>${formattedDate}</small>
+                        </div>
+                    `;
+                }).join('');
+
+                this.historyContainer.innerHTML = historyHTML;
+            }
+
+            loadConversation(message) {
+                this.messageInput.value = message;
+                this.messageInput.focus();
+            }
+
+            clearHistory() {
+                if (confirm('هل أنت متأكد من حذف جميع الرسائل السابقة؟')) {
+                    this.messages = [];
+                    this.saveToStorage();
+                    this.displayHistory();
+                }
+            }
+
+            loadMessages() {
+                try {
+                    const saved = localStorage.getItem('aiChatMessages');
+                    return saved ? JSON.parse(saved) : [];
+                } catch (error) {
+                    console.error('خطأ في تحميل الرسائل:', error);
+                    return [];
+                }
+            }
+
+            saveToStorage() {
+                try {
+                    localStorage.setItem('aiChatMessages', JSON.stringify(this.messages));
+                } catch (error) {
+                    console.error('خطأ في حفظ الرسائل:', error);
+                }
+            }
+        }
+
+        // تشغيل التطبيق
+        const chatBot = new AIChatBot();
+
+        // إضافة دعم للـ Service Worker للعمل بدون إنترنت
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,')
+                .catch(err => console.log('Service Worker registration failed'));
+        }
+    </script>
+</body>
+</html>
